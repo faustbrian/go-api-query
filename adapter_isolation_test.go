@@ -38,8 +38,12 @@ func TestHTTPAndJSONAPIReturnedCollectionsAreIndependent(t *testing.T) {
 	}
 	mutateRequestCollections(t, &composed)
 	recomposed, err := apiqueryjsonapi.FromQuery(query, jsonAPIConfig())
+	orderFields := query.Fields["orders"]
+	if len(orderFields) == 0 {
+		t.Fatalf("caller order fields were removed: %#v", query)
+	}
 	if err != nil || requestCollectionsContain(t, recomposed, "changed") ||
-		query.Fields["orders"][0] == "changed" || query.Include[0] == "changed" || query.Sort[0].Name == "changed" {
+		orderFields[0] == "changed" || query.Include[0] == "changed" || query.Sort[0].Name == "changed" {
 		t.Fatalf("JSON:API returned mutation was retained: %#v, %v, caller %#v", recomposed, err, query)
 	}
 }
@@ -53,19 +57,28 @@ func TestJSONAPICallbacksReceiveCopiesInOrder(t *testing.T) {
 		Resource: "orders",
 		DecodeFilter: func(family jsonapi.ParameterFamily) (*apiquery.FilterExpr, error) {
 			order = append(order, "filter")
-			family["filter[status]"][0] = "mutated"
+			status := family["filter[status]"]
+			if len(status) == 0 {
+				return nil, errors.New("filter family has no status")
+			}
+			status[0] = "mutated"
 			return statusFilter("paid"), nil
 		},
 		DecodePage: func(family jsonapi.ParameterFamily) (apiquery.PageRequest, error) {
 			order = append(order, "page")
-			family["page[size]"][0] = "mutated"
+			size := family["page[size]"]
+			if len(size) == 0 {
+				return apiquery.PageRequest{}, errors.New("page family has no size")
+			}
+			size[0] = "mutated"
 			return apiquery.PageRequest{Mode: apiquery.PageCursor, Size: 20}, nil
 		},
 	})
 	if err != nil || !reflect.DeepEqual(order, []string{"filter", "page"}) ||
 		!reflect.DeepEqual(request.Filter, statusFilter("paid")) ||
 		request.Page != (apiquery.PageRequest{Mode: apiquery.PageCursor, Size: 20}) ||
-		query.Filter["filter[status]"][0] != "paid" || query.Page["page[size]"][0] != "20" {
+		!reflect.DeepEqual(query.Filter["filter[status]"], []string{"paid"}) ||
+		!reflect.DeepEqual(query.Page["page[size]"], []string{"20"}) {
 		t.Fatalf("FromQuery() = %#v, %v, order %v, caller %#v", request, err, order, query)
 	}
 
