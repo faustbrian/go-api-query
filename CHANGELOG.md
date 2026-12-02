@@ -3,6 +3,13 @@
 All notable changes follow Keep a Changelog. Public releases follow
 semantic versioning.
 
+## Unreleased
+
+### Changed
+
+- Map PostgreSQL comparison operators with an exhaustive switch so the
+  Golib lint floor checks every `Operator`. Generated SQL is unchanged.
+
 ## 5.0.0 - 2026-10-23
 
 ### Changed

@@ -190,11 +190,25 @@ func (c *Compiler) compileFilter(expression *apiquery.FilterExpr, arguments *[]a
 }
 
 func comparisonOperator(operator apiquery.Operator) (string, bool) {
-	operators := map[apiquery.Operator]string{apiquery.OpEqual: "=", apiquery.OpNotEqual: "<>",
-		apiquery.OpLess: "<", apiquery.OpLessOrEqual: "<=", apiquery.OpGreater: ">",
-		apiquery.OpGreaterOrEqual: ">="}
-	value, exists := operators[operator]
-	return value, exists
+	switch operator {
+	case apiquery.OpEqual:
+		return "=", true
+	case apiquery.OpNotEqual:
+		return "<>", true
+	case apiquery.OpLess:
+		return "<", true
+	case apiquery.OpLessOrEqual:
+		return "<=", true
+	case apiquery.OpGreater:
+		return ">", true
+	case apiquery.OpGreaterOrEqual:
+		return ">=", true
+	case apiquery.OpIn, apiquery.OpNotIn, apiquery.OpBetween, apiquery.OpIsNull,
+		apiquery.OpContains, apiquery.OpStartsWith, apiquery.OpEndsWith:
+		return "", false
+	default:
+		return "", false
+	}
 }
 
 func addArgument(arguments *[]apiquery.Value, value apiquery.Value) int {
