@@ -5,6 +5,8 @@ semantic versioning.
 
 ## Unreleased
 
+## 5.1.0 - 2026-12-15
+
 ### Added
 
 - Add `BuildOffsetPage`, `OffsetPage` and `OffsetPageMeta`, which build an
