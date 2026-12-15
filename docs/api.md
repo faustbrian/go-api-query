@@ -33,6 +33,13 @@ Every cursor plan appends it when absent, after authorization.
 a bounded default page size, and caps offsets. Offset mode has no cursor
 stability claim.
 
+`BuildOffsetPage` turns a plan compiled in offset mode, the rows the
+application fetched with `LIMIT Size OFFSET Offset`, and its count of all
+matching rows into an `OffsetPage` envelope: `{"items": [...], "page":
+{"size", "offset", "total", "has_next"}}`. It rejects plans in other modes,
+more rows than the page size, and a total below the returned rows with
+`*Violations`. An empty page past the total is valid.
+
 Zero `Bounds` receive conservative nonzero defaults. Positive declarations replace
 them and may be larger; negative bounds invalidate the schema. `Schema.Bounds`
 returns the normalized copy so transport adapters can use `MaxRequestBytes`.

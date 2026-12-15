@@ -62,6 +62,14 @@ when a previous page exists, and a forward cursor from the last item only when a
 next page exists. Empty, first, and last pages have explicit booleans and omit
 unavailable cursors.
 
+`ExampleCodec` in `cursor/example_pgx_test.go` serves keyset pages from
+PostgreSQL with pgx end to end: it compiles the request with the codec as the
+cursor decoder, binds the decoded positions to a row-value seek predicate,
+fetches one extra row to learn whether a next page exists, and encodes the
+next cursor with `BuildPage`. Cursors stay encrypted and authenticated, so
+clients cannot read or forge positions, and a rejected cursor fails the
+request rather than falling back to the first page.
+
 See the consistency limits in [the security model](../SECURITY.md).
 
 Choose the next guide in the [documentation index](README.md)

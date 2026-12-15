@@ -5,6 +5,16 @@ semantic versioning.
 
 ## Unreleased
 
+### Added
+
+- Add `BuildOffsetPage`, `OffsetPage` and `OffsetPageMeta`, which build an
+  offset-pagination response (`items`, `size`, `offset`, `total`, `has_next`)
+  from an offset-mode plan, the fetched rows and their total in one call.
+  Inconsistent input returns `*Violations`.
+- Add `ExampleCodec`, which serves encrypted keyset cursor pages from
+  PostgreSQL with pgx end to end, and a PostgreSQL integration test that runs
+  it when `APIQUERY_TEST_DATABASE_URL` is set.
+
 ### Changed
 
 - Map PostgreSQL comparison operators with an exhaustive switch so the
