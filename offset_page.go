@@ -1,5 +1,13 @@
 package apiquery
 
+import "errors"
+
+// ErrOffsetPageInconsistent reports that BuildOffsetPage received more rows
+// than its total leaves after the offset. That is a server-side snapshot
+// error, such as counting and fetching in different transactions, not a
+// client request error, so it is not a *Violations.
+var ErrOffsetPageInconsistent = errors.New("offset page rows exceed the remaining total")
+
 // OffsetPageMeta reports the position of one offset page. Size and Offset echo
 // the compiled plan; Total and HasNext come from the application's count.
 type OffsetPageMeta struct {
@@ -29,10 +37,16 @@ type OffsetPage[T any] struct {
 // total it counted with the same predicates. It neither queries nor sorts.
 // HasNext is true when total counts rows past Offset+len(items).
 //
-// A nil plan, a plan in another page mode, more items than the page size, a
-// negative total, or a total below Offset+len(items) for a nonempty page return
-// the zero OffsetPage and *Violations. An empty page past the total, as after
-// rows were deleted, is valid and has HasNext false. The item copy is shallow.
+// The rows and the total must come from one snapshot: select count(*) OVER ()
+// beside the page rows, or run both statements in one REPEATABLE READ
+// transaction. Separate statements can see different data, and the envelope
+// would then report a total that does not match its rows.
+//
+// A nil plan, a plan in another page mode, more items than the page size or a
+// negative total return the zero OffsetPage and *Violations. A nonempty page
+// with more items than the total leaves after Offset returns the zero
+// OffsetPage and ErrOffsetPageInconsistent. An empty page past the total is
+// valid and has HasNext false. The item copy is shallow.
 func BuildOffsetPage[T any](plan *Plan, items []T, total int) (OffsetPage[T], error) {
 	collector := violationCollector{}
 	if plan == nil {
@@ -49,14 +63,14 @@ func BuildOffsetPage[T any](plan *Plan, items []T, total int) (OffsetPage[T], er
 	}
 	// Subtract instead of adding so a large offset cannot overflow.
 	remaining := total - page.Offset
-	switch {
-	case total < 0:
+	if total < 0 {
 		collector.add(CodeInvalidElement, "total", "total must not be negative")
-	case len(items) > 0 && len(items) > remaining:
-		collector.add(CodeConflict, "total", "total is below the returned items")
 	}
 	if err := collector.err(); err != nil {
 		return OffsetPage[T]{}, err
+	}
+	if len(items) > 0 && len(items) > remaining {
+		return OffsetPage[T]{}, ErrOffsetPageInconsistent
 	}
 	return OffsetPage[T]{
 		Items: append(make([]T, 0, len(items)), items...),

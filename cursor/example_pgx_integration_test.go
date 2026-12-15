@@ -54,8 +54,8 @@ func TestExampleCodecAgainstPostgres(t *testing.T) {
 			ids = append(ids, item.ID)
 		}
 		pages = append(pages, ids)
-		if page.Meta.HasPrevious != (token != "") {
-			t.Fatalf("page %d HasPrevious = %t", len(pages), page.Meta.HasPrevious)
+		if page.Meta.HasPrevious || page.Meta.PreviousCursor != "" {
+			t.Fatalf("page %d offers a previous page the example cannot serve", len(pages))
 		}
 		if !page.Meta.HasNext {
 			if page.Meta.NextCursor != "" {

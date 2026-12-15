@@ -83,7 +83,9 @@ func keysetOrders(
 	if hasNext {
 		orders = orders[:plan.Page().Size]
 	}
-	return cursor.BuildPage(orders, plan.Cursor() != nil, hasNext,
+	// hasPrevious stays false: this example rejects backward cursors above, so
+	// it must not hand out a previous-page cursor that it would refuse.
+	return cursor.BuildPage(orders, false, hasNext,
 		func(item order, direction cursor.Direction) (string, error) {
 			return codec.Encode(cursor.Payload{
 				SchemaRevision: plan.SchemaRevision(),

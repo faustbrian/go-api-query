@@ -69,6 +69,10 @@ fetches one extra row to learn whether a next page exists, and encodes the
 next cursor with `BuildPage`. Cursors stay encrypted and authenticated, so
 clients cannot read or forge positions, and a rejected cursor fails the
 request rather than falling back to the first page.
+The example's row-value seek predicate, `(created_at, id) > ($1, $2)`, is
+valid only when every sort term has the same direction and every sort column
+is `NOT NULL`; mixed directions or nullable columns need an expanded `OR`
+predicate.
 
 See the consistency limits in [the security model](../SECURITY.md).
 

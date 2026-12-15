@@ -36,9 +36,12 @@ stability claim.
 `BuildOffsetPage` turns a plan compiled in offset mode, the rows the
 application fetched with `LIMIT Size OFFSET Offset`, and its count of all
 matching rows into an `OffsetPage` envelope: `{"items": [...], "page":
-{"size", "offset", "total", "has_next"}}`. It rejects plans in other modes,
-more rows than the page size, and a total below the returned rows with
-`*Violations`. An empty page past the total is valid.
+{"size", "offset", "total", "has_next"}}`. Read the rows and the total from
+one snapshot, with `count(*) OVER ()` beside the page rows or both statements
+in one `REPEATABLE READ` transaction. Plans in other modes, more rows than the
+page size and a negative total return `*Violations`; more rows than the total
+leaves after the offset returns `ErrOffsetPageInconsistent`, a server-side
+snapshot error. An empty page past the total is valid.
 
 Zero `Bounds` receive conservative nonzero defaults. Positive declarations replace
 them and may be larger; negative bounds invalidate the schema. `Schema.Bounds`

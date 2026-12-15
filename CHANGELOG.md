@@ -10,10 +10,13 @@ semantic versioning.
 - Add `BuildOffsetPage`, `OffsetPage` and `OffsetPageMeta`, which build an
   offset-pagination response (`items`, `size`, `offset`, `total`, `has_next`)
   from an offset-mode plan, the fetched rows and their total in one call.
-  Inconsistent input returns `*Violations`.
+  Read the rows and total from one snapshot. Invalid plans and inputs return
+  `*Violations`; rows exceeding the remaining total return the new
+  `ErrOffsetPageInconsistent` sentinel.
 - Add `ExampleCodec`, which serves encrypted keyset cursor pages from
   PostgreSQL with pgx end to end, and a PostgreSQL integration test that runs
-  it when `APIQUERY_TEST_DATABASE_URL` is set.
+  it when `APIQUERY_TEST_DATABASE_URL` is set; the `postgres` verification
+  target now runs it.
 
 ### Changed
 

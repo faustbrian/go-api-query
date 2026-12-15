@@ -130,10 +130,6 @@ func TestBuildOffsetPageRejectsInconsistentInput(t *testing.T) {
 		{name: "more items than size", plan: offset, items: []string{"c", "d", "e"}, total: 9,
 			code: apiquery.CodeLimitExceeded, path: "items"},
 		{name: "negative total", plan: offset, total: -1, code: apiquery.CodeInvalidElement, path: "total"},
-		{name: "total below items", plan: offset, items: []string{"c", "d"}, total: 3,
-			code: apiquery.CodeConflict, path: "total"},
-		{name: "total below offset", plan: offset, items: []string{"c"}, total: 1,
-			code: apiquery.CodeConflict, path: "total"},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			t.Parallel()
@@ -146,6 +142,37 @@ func TestBuildOffsetPageRejectsInconsistentInput(t *testing.T) {
 			items := violations.Items()
 			if len(items) != 1 || items[0].Code != test.code || items[0].Path != test.path {
 				t.Fatalf("violations = %+v, want one %s at %s", items, test.code, test.path)
+			}
+			if page.Items != nil || page.Meta != (apiquery.OffsetPageMeta{}) {
+				t.Fatalf("failed BuildOffsetPage() = %+v, want the zero page", page)
+			}
+		})
+	}
+}
+
+func TestBuildOffsetPageReportsSnapshotInconsistency(t *testing.T) {
+	t.Parallel()
+
+	offset := offsetPlan(t, apiquery.PageRequest{Mode: apiquery.PageOffset, Offset: 2})
+	for _, test := range []struct {
+		name  string
+		items []string
+		total int
+	}{
+		{name: "total below items", items: []string{"c", "d"}, total: 3},
+		{name: "total below offset", items: []string{"c"}, total: 1},
+		{name: "total zero", items: []string{"c"}, total: 0},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			t.Parallel()
+
+			page, err := apiquery.BuildOffsetPage(offset, test.items, test.total)
+			if !errors.Is(err, apiquery.ErrOffsetPageInconsistent) {
+				t.Fatalf("BuildOffsetPage() error = %v, want ErrOffsetPageInconsistent", err)
+			}
+			var violations *apiquery.Violations
+			if errors.As(err, &violations) {
+				t.Fatal("snapshot inconsistency was reported as a client Violation")
 			}
 			if page.Items != nil || page.Meta != (apiquery.OffsetPageMeta{}) {
 				t.Fatalf("failed BuildOffsetPage() = %+v, want the zero page", page)
@@ -174,8 +201,9 @@ func ExampleBuildOffsetPage() {
 		return
 	}
 
-	// The handler runs SELECT ... LIMIT plan.Page().Size OFFSET plan.Page().Offset
-	// and SELECT count(*) with the same predicates.
+	// The handler reads the page and its total from one snapshot, for example
+	// SELECT id, count(*) OVER () FROM orders WHERE ... ORDER BY id
+	// LIMIT plan.Page().Size OFFSET plan.Page().Offset.
 	rows := []string{"order-3", "order-4"}
 	total := 5
 
