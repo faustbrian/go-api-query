@@ -1,0 +1,4 @@
+# Reviewed public values formerly allowlisted in the central golib secrets policy.
+# Generated with golib secrets check --print-fingerprints.
+ae89ed7fbff1a17cec321fe69230934fe5fcb497:.verification/cohesion/api-query-v1-oracle/verify.go:generic-api-key:283
+.verification/cohesion/api-query-v1-oracle/verify.go:generic-api-key:283
