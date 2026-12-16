@@ -1,0 +1,19 @@
+{
+  "schema_version": 2,
+  "entries": [
+    {
+      "rule_id": "nil-flow",
+      "path": "apiquerytest/apiquerytest.go",
+      "message_key": "nil-dereference",
+      "source_fingerprint": "e6ca46dd67a3000f8818e6172e0d89faa227a81bb999fcf0138a5bc3077318eb",
+      "count": 1
+    },
+    {
+      "rule_id": "nil-flow",
+      "path": "compile_internal_test.go",
+      "message_key": "nil-method-call",
+      "source_fingerprint": "170409e150783c43ec73dc1cf0c9f60b6916e44b3972b56f56cdd3f014774f42",
+      "count": 1
+    }
+  ]
+}
