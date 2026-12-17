@@ -37,10 +37,10 @@ variants are retained without version-specific source directories.
 
 The dependency selects published `github.com/faustbrian/go-jsonapi/v2@v2.0.0`
 from qualified main source `41700010871799526a9dcfd7e96affe98bdecbba`.
-Its source tree is unchanged from the reviewed development dependency. The
-generated `api/v4.txt` records the published v4 contract. An application's own
-composition and deployment checks remain necessary; publication does not
-certify its application-owned cursor storage or authorization policy.
+Its source tree is unchanged from the reviewed development dependency. An
+application's own composition and deployment checks remain necessary;
+publication does not certify its application-owned cursor storage or
+authorization policy.
 
 Replace `/v3` with `/v4` in root and subpackage
 imports and select `github.com/faustbrian/go-jsonapi/v2`. Both
@@ -76,8 +76,7 @@ the synchronous caller. See [cursor ownership](cursor.md) and
 the [versioned threat model](threat-model.md).
 
 Cursor wire formats, query algorithms and Validation v2 adoption are otherwise
-unchanged. The published snapshots `api/v1.txt`, `api/v2.txt` and `api/v3.txt`
-are preserved.
+unchanged.
 
 ## Adopting v2
 
@@ -102,9 +101,6 @@ cursor protocols and persistence semantics are unchanged by this identity
 migration. Re-run application composition fixtures when changing imports.
 Validation v2's private default diagnostics and composition limits remain
 governed by its own published migration contract, not by API Query error prose.
-
-The exact released v1.1.1 export snapshot remains in `api/v1.txt`.
-`api/v2.txt` preserves that released major's export snapshot.
 
 ## Selecting adapters within v3
 

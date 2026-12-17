@@ -84,13 +84,11 @@ Use this repository's [private vulnerability report][private-report], not a
 public issue. Include the affected module and version, a minimal reproduction,
 and impact; do not include production secrets or customer data.
 
-The shared [vulnerability-management process][reporting-process] defines
-severity, acknowledgement targets, remediation, embargo, and coordinated
-advisory publication. Reporting an issue does not establish that a version
-is supported or that the issue has been verified.
+Maintainers assess severity, coordinate a fix and publish a GitHub security
+advisory for confirmed vulnerabilities. Reporting an issue does not establish
+that a version is supported or that the issue has been verified.
 
 [private-report]: https://github.com/faustbrian/go-api-query/security/advisories/new
-[reporting-process]: https://github.com/faustbrian/go-library-tools/blob/main/docs/ecosystem/security/vulnerability-management.md
 
 The versioned [threat model](docs/threat-model.md) distinguishes published v2
 and v3 contracts and records the caller-owned blocking boundary and its review
