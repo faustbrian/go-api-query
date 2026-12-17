@@ -2,9 +2,6 @@
 
 [![CI](https://github.com/faustbrian/go-api-query/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/faustbrian/go-api-query/actions/workflows/ci.yml)
 [![CodeQL](https://img.shields.io/badge/CodeQL-required-blue)](https://github.com/faustbrian/go-api-query/actions/workflows/ci.yml)
-[![Coverage](https://img.shields.io/badge/coverage-risk_selected-blue)](CONTRIBUTING.md#verification)
-[![Mutation](https://img.shields.io/badge/mutation-optional_local%2Fselected_scheduled-blue)](CONTRIBUTING.md#verification)
-[![Documentation](https://img.shields.io/badge/docs-checked_in_CI-blue)](docs/)
 [![Go Reference](https://pkg.go.dev/badge/github.com/faustbrian/go-api-query/v5.svg)](https://pkg.go.dev/github.com/faustbrian/go-api-query/v5)
 [![Release](https://img.shields.io/github/v/release/faustbrian/go-api-query?sort=semver)](https://github.com/faustbrian/go-api-query/releases)
 [![Go](https://img.shields.io/badge/go-1.27.0-00ADD8?logo=go)](https://go.dev/)
@@ -110,34 +107,26 @@ Start with the [complete API reference](docs/api.md),
 adoption guides cover [HTTP](docs/http.md), [OpenRPC](docs/openrpc.md),
 [JSON:API composition](docs/jsonapi.md), [SQLC](docs/sqlc.md), and
 [Laravel/Cline RPC migration](docs/migration-laravel-cline.md).
-Shared construction, ownership, lifecycle, and composition expectations are in
-the versioned [Golib ecosystem index](https://raw.githubusercontent.com/faustbrian/go-library-tools/531e4db50fd81a7201257a7b488a0cf22d333aca/docs/ecosystem/README.md)
-and its [Service edge family](https://github.com/faustbrian/go-library-tools/blob/v1.4.0/docs/ecosystem/design-language.md#package-families-and-selection).
 
 ## Local quality gates
 
 ```sh
-go test ./...    # standalone tests; live PostgreSQL skips when unconfigured
-make check       # bounded local route with the declared PostgreSQL fixture
-make ci          # repository checks plus bounded local verification
+go test ./...       # standalone tests; live PostgreSQL skips when unconfigured
+scripts/check.sh    # the same checks CI runs
 ```
 
-Verification is provided by the pinned `go-library-tools` release declared in
-`.golib.yaml`. PostgreSQL defaults to the shared task-owned fixture; set
-`APIQUERY_TEST_DATABASE_URL` to use an existing test database. No package
-executes queries or contacts a service at runtime.
-`make check-full` preserves full assurance. See
-[contributor verification](CONTRIBUTING.md#verification) for service requirements,
-focused 2s fuzzing, optional mutation and relevant integration/release boundaries.
+The live PostgreSQL tests skip unless `APIQUERY_TEST_DATABASE_URL` is set; CI
+provides it. No package executes queries or contacts a service at runtime. See
+[contributor verification](CONTRIBUTING.md#verification) for focused fuzzing
+and disposable-service integration.
 
 ## Stability
 
 The repository maintains the v5 line and supports Go 1.27.0. Public
 compatibility rules are in
 [docs/compatibility.md](docs/compatibility.md), current changes are in
-[CHANGELOG.md](CHANGELOG.md). The generated `api/v5.txt` snapshot tracks the
-v5 contract. Historical snapshots remain byte-exact in `api/v1.txt`,
-`api/v2.txt`, `api/v3.txt` and `api/v4.txt`. Existing consumers must explicitly adopt
+[CHANGELOG.md](CHANGELOG.md). CI checks the exported API against the pull
+request's base with apidiff. Existing consumers must explicitly adopt
 the new module path; named types from different majors are not interchangeable.
 
 ## Documentation
@@ -149,7 +138,3 @@ authorization, SQL, compatibility, and operations guidance.
 
 [Complete documentation map](docs/README.md#complete-documentation-map) · [Current source package map](docs/package-map.md)
 
-Use the [versioned ecosystem entry](https://github.com/faustbrian/go-library-tools/blob/v1.4.0/docs/ecosystem) for package
-selection. The [frozen compatibility cohort](https://github.com/faustbrian/go-library-tools/blob/v1.8.4/docs/ecosystem/compatibility-sets.md)
-is separate from current package releases and unpublished source changes.
-Adopting them does not silently update that cohort.
