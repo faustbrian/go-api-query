@@ -48,7 +48,6 @@
 - [OpenRPC and JSON-RPC](openrpc.md) — `docs/openrpc.md`
 - [Package map](package-map.md) — `docs/package-map.md`
 - [Performance and cost budgets](performance.md) — `docs/performance.md`
-- [Source documentation audit](source-documentation-audit.md) — `docs/source-documentation-audit.md`
 - [PostgreSQL and SQLC](sqlc.md) — `docs/sqlc.md`
 - [Threat model](threat-model.md) — `docs/threat-model.md`
 - [Troubleshooting](troubleshooting.md) — `docs/troubleshooting.md`
