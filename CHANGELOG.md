@@ -5,6 +5,15 @@ semantic versioning.
 
 ## Unreleased
 
+### Added
+
+- Parse resource-keyed filters and sorts for existing JSON-RPC list methods
+  with [`adapters/legacylist`](docs/legacy-list.md). Each method declares
+  the resources, attributes, and input rules it accepts and can map typed
+  failures to its own error replies. The adapter also reads and writes
+  unsigned paginator positions and builds self, previous and next links.
+  It does not authorize requests or change the strict JSON-RPC adapter.
+
 ### Changed
 
 - Run CI with this repository's own `scripts/check.sh` and standard tools
