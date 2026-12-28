@@ -5,6 +5,8 @@ semantic versioning.
 
 ## Unreleased
 
+## 5.2.0 - 2026-12-28
+
 ### Added
 
 - Read decoded `filter[name]` values on existing HTTP endpoints with

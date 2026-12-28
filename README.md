@@ -18,7 +18,7 @@ The v5 line uses JSONAPI v2 and Validation v3 named types. Install the
 current release:
 
 ```sh
-go get github.com/faustbrian/go-api-query/v5@v5.0.0
+go get github.com/faustbrian/go-api-query/v5@v5.2.0
 ```
 
 Integrations use the packages under `adapters/`. The
