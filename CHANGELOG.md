@@ -7,6 +7,11 @@ semantic versioning.
 
 ### Added
 
+- Read decoded `filter[name]` values on existing HTTP endpoints with
+  [`adapters/http.BracketFilters`](docs/http.md#bracket-filters-on-existing-endpoints).
+  The view distinguishes absent, scalar and array inputs without changing
+  the strict parser.
+
 - Parse resource-keyed filters and sorts for existing JSON-RPC list methods
   with [`adapters/legacylist`](docs/legacy-list.md). Each method declares
   the resources, attributes, and input rules it accepts and can map typed
